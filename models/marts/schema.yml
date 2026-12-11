@@ -1,0 +1,30 @@
+version: 2
+models:
+  - name: dim_accounts
+    description: One row per account with its owner and active committed spend.
+    columns:
+      - name: account_id
+        data_tests: [unique, not_null]
+  - name: fct_opportunities
+    description: One row per opportunity, de-duplicated, with region, segment, outcome and time in pipeline.
+    data_tests:
+      - row_count_matches_source:
+          arguments:
+            source_relation: source('raw', 'opportunities')
+            key: opportunity_id
+    columns:
+      - name: opportunity_id
+        data_tests: [unique, not_null]
+      - name: account_id
+        data_tests:
+          - relationships: {arguments: {to: ref('dim_accounts'), field: account_id}}
+  - name: mart_contract_burn
+    description: Contract burn-down and projected run-out date at the last 30 days' pace.
+    columns:
+      - name: contract_id
+        data_tests: [unique, not_null]
+      - name: burn_status
+        data_tests:
+          - accepted_values: {arguments: {values: ['On pace', 'Likely to run out early (expansion)', 'Under-using (renewal risk)', 'No recent usage']}}
+  - name: mart_usage_monitor
+    description: Daily usage by region against a 28-day same-weekday-type baseline.

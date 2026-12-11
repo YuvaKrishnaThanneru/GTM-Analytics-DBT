@@ -1,0 +1,27 @@
+version: 2
+sources:
+  - name: raw
+    description: Raw extracts from the CRM, contracts system and product usage pipeline.
+    meta:
+      external_location: "read_csv_auto('data/raw/{name}.csv', header=true)"
+    loaded_at_field: _loaded_at
+    freshness:
+      warn_after: {count: 24, period: hour}
+    tables:
+      - name: accounts
+      - name: reps
+        loaded_at_field: "null"
+        freshness: null
+      - name: opportunities
+        columns:
+          - name: opportunity_id
+            data_tests:
+              - unique:
+                  config: {severity: warn}      # CRM sync sometimes writes a row twice; staging de-duplicates
+      - name: opportunity_history
+        loaded_at_field: "null"
+        freshness: null
+      - name: contracts
+        loaded_at_field: "null"
+        freshness: null
+      - name: daily_usage

@@ -1,0 +1,23 @@
+name: gtm_analytics
+version: "1.0.0"
+config-version: 2
+profile: gtm_analytics
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+models:
+  gtm_analytics:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+tests:
+  gtm_analytics:
+    +store_failures: true
+
+flags:
+  send_anonymous_usage_stats: false

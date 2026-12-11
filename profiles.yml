@@ -1,0 +1,17 @@
+gtm_analytics:
+  target: dev
+  outputs:
+    dev:                      # runs anywhere, no account needed
+      type: duckdb
+      path: gtm.duckdb
+      threads: 2
+    prod:                     # same models on Snowflake
+      type: snowflake
+      account: "{{ env_var('SNOWFLAKE_ACCOUNT') }}"
+      user: "{{ env_var('SNOWFLAKE_USER') }}"
+      authenticator: externalbrowser
+      role: TRANSFORMER
+      warehouse: TRANSFORMING
+      database: ANALYTICS
+      schema: GTM
+      threads: 4
